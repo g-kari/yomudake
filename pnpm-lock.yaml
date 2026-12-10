@@ -218,8 +218,8 @@ importers:
         specifier: 21.0.4
         version: 21.0.4
       miniflare:
-        specifier: 5.20261207.0
-        version: 5.20261207.0(@types/node@26.6.4)
+        specifier: 5.20261207.1
+        version: 5.20261207.1(@types/node@26.6.4)
       playwright:
         specifier: 1.65.2
         version: 1.65.2
@@ -989,8 +989,8 @@ packages:
       kerberos:
         optional: true
 
-  miniflare@5.20261207.0:
-    resolution: {integrity: sha512-3y9//Uy7zv87kvpmaZ1uenv0lpKrohsoYNYo/yHshHwZcdII359NPcnir+9iKGrEm4/2X5e3Coh8EO4ptweXQQ==}
+  miniflare@5.20261207.1:
+    resolution: {integrity: sha512-GnsYrwst8LwY15YjhY5T0+v/cZeLeSwXqlzqjbjluFjhIhuSFnFggaTEb5xBUX5Oa5zd2GZORSOiro114WRXkA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       kerberos: ^2.0.0
@@ -1718,7 +1718,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  miniflare@5.20261207.0(@types/node@26.6.4):
+  miniflare@5.20261207.1(@types/node@26.6.4):
     dependencies:
       '@cloudflare/workers-types': 5.20261207.1
       '@cspotcode/source-map-support': 0.8.1
