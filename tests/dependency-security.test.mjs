@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
+import {createRequire, findPackageJSON} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 
@@ -10,16 +10,36 @@ const wrangler = createRequire(require.resolve('wrangler/package.json'));
 const viaWrangler = createRequire(wrangler.resolve('miniflare'));
 const childFixture = fileURLToPath(new URL('./fixtures/undici-response-child.cjs', import.meta.url));
 
-test('direct and Wrangler Miniflare resolve patched undici with their intended workerd versions', () => {
-  assert.equal(require('miniflare/package.json').version, '5.20261006.1-alpha');
-  assert.equal(wrangler('miniflare/package.json').version, '5.20261104.0-beta');
-  assert.equal(wrangler('wrangler/package.json').version, '4.158.0');
-  for (const [parent, workerdVersion] of [
-    [direct, '1.20261006.1'],
-    [viaWrangler, '1.20261104.1'],
+test('local tooling resolves patched undici with the intended Miniflare and workerd versions', () => {
+  const root = require('../package.json');
+  const wranglerPackage = wrangler('wrangler/package.json');
+  const directMiniflare = require('miniflare/package.json');
+  const wranglerMiniflare = wrangler('miniflare/package.json');
+  assert.equal(directMiniflare.version, root.devDependencies.miniflare);
+  assert.equal(wranglerPackage.version, root.devDependencies.wrangler);
+  assert.equal(wranglerMiniflare.version, wranglerPackage.dependencies.miniflare);
+  for (const [parent, parentPackage] of [
+    [direct, directMiniflare],
+    [viaWrangler, wranglerMiniflare],
+    [wrangler, wranglerPackage],
   ]) {
-    assert.equal(parent('undici/package.json').version, '7.30.2');
-    assert.equal(parent('workerd/package.json').version, workerdVersion);
+    assert.equal(parent('workerd/package.json').version, parentPackage.dependencies.workerd);
+  }
+
+  // workers-utils does not export its package.json and is an ESM-only package.
+  const utilsManifest = findPackageJSON('@cloudflare/workers-utils', wrangler.resolve('wrangler/package.json'));
+  assert.ok(utilsManifest, 'Wrangler must resolve its workers-utils dependency');
+  const utils = createRequire(utilsManifest);
+  for (const [parent, name] of [
+    [direct, 'direct Miniflare'],
+    [viaWrangler, 'Wrangler Miniflare'],
+    [wrangler, 'Wrangler'],
+    [utils, 'Wrangler workers-utils'],
+  ]) {
+    const version = parent('undici/package.json').version;
+    const match = /^7\.(\d+)\.(\d+)$/.exec(version);
+    assert.ok(match && (Number(match[1]) > 30 || (Number(match[1]) === 30 && Number(match[2]) >= 4)),
+      `${name} resolved undici ${version}; expected patched 7.x (at least 7.30.4)`);
   }
 });
 

@@ -1,11 +1,10 @@
 packages:
   - '.'
 
-# The direct alpha and Wrangler's beta Miniflare pin undici exactly.
-# Apply upstream's 7.x fixes without changing either intended workerd version.
+# Wrangler, Cloudflare Workers utils, and both Miniflare paths pin undici exactly.
+# The December 2026 fixes start at 7.30.4; keep the latest 7.x patch without changing workerd.
 overrides:
-  'miniflare@5.20261006.1-alpha>undici': '8.14.1'
-  'miniflare@5.20261104.0-beta>undici': '8.14.1'
+  'undici@7.30.2': '7.30.5'
 
 # Only the existing native tooling may run dependency lifecycle scripts.
 allowBuilds:

@@ -66,7 +66,7 @@ Sitesや特定の他アプリのOAuth、APIトークンには依存しません�
 
 Node.js 24以上を使用します。
 
-pnpm 11.28.11を使用します。未導入なら `npm install --global pnpm@11.28.11` で固定版を準備してください。依存関係は `pnpm-lock.yaml` を正として、CIと同じfrozen installを使います。Node.jsの既存要件は変更しません。
+`package.json` の `packageManager` に指定された pnpm を使用します。未導入なら、そこに記載された固定版をインストールしてください。依存関係は `pnpm-lock.yaml` を正として、CIと同じfrozen installを使います。Node.jsの既存要件は変更しません。
 
 1. `pnpm install --frozen-lockfile`
 2. `pnpm run check`（管理UIの型チェック、合成データのテスト、本番ビルド）
@@ -118,8 +118,10 @@ pnpm 11.28.11を使用します。未導入なら `npm install --global pnpm@11.
 2. AI bindingは `wrangler.jsonc` の `ai` binding で接続
 3. `/admin` と管理APIは管理用Accessアプリの `ACCESS_AUD` で保護。本番向け設定では `/api/mcp` は例外で、専用Accessアプリと別の `MCP_ACCESS_AUD` を使用します。専用アプリ・OAuth・接続設定に必要な承認と検証は [所有者用MCPの認証と接続](docs/mcp.md#認証と接続) を参照。許可する所有者は1人だけ。公開記事ルート `/p/*` はAccessで囲わない
 4. `ACCESS_TEAM_DOMAIN`、`ACCESS_AUD`、`MCP_ACCESS_AUD` は `wrangler.jsonc` の `vars`。`OWNER_EMAIL` は Worker **secret**（`wrangler secret put OWNER_EMAIL` など）で別途設定し、リポジトリに書かない
-5. `global_fetch_strictly_public` を維持し、VPC・内部サービス・Browser Run・proxyのbindingを追加しない。`pnpm run deploy` または CI の `pnpm exec wrangler deploy` 前に `node scripts/require-config.mjs` の preflight を通す
+5. `global_fetch_strictly_public` を維持し、VPC・内部サービス・Browser Run・proxyのbindingを追加しない。手動時は `pnpm run deploy` を使い、設定の検査と `pnpm run check` が成功してから Wrangler を実行する
 6. 匿名・別ユーザー・偽造JWTの拒否と、所有者の編集を本番で検証してから運用
+
+Workers Builds の本番ブランチ `main` では、Build command を `pnpm install --frozen-lockfile && pnpm run check`、Deploy command を `node scripts/require-config.mjs && pnpm exec wrangler deploy` に設定します。ビルドだけに戻すと、型検査やテストに失敗したコミットも配備されます。Cloudflare 側のチェックは同じコミットの型検査・合成テスト・ビルドを配備前に実行します。GitHub Actions の Playwright 検査は別に確認します。
 
 ローカルだけ別設定にする場合は `wrangler.example.jsonc` を `wrangler.local.jsonc` にコピーして `pnpm run dev` を使います（`wrangler.local.jsonc` は gitignore 済み）。
 
