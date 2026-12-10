@@ -4,7 +4,7 @@ packages:
 # Wrangler, Cloudflare Workers utils, and both Miniflare paths pin undici exactly.
 # The December 2026 fixes start at 7.30.4; keep the latest 7.x patch without changing workerd.
 overrides:
-  'undici@7.30.2': '7.30.5'
+  'undici@7.30.2': '8.14.1'
 
 # Only the existing native tooling may run dependency lifecycle scripts.
 allowBuilds:
