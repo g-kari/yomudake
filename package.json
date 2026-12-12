@@ -30,7 +30,7 @@
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
     "miniflare": "5.20261207.1",
-    "playwright": "1.65.2",
+    "playwright": "1.66.0",
     "typescript": "7.0.2",
     "wrangler": "4.172.1"
   },
